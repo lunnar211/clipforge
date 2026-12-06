@@ -398,6 +398,13 @@
   .earn-card h3{font-size:22px; font-weight:800; margin:9px 0 8px}
   .earn-card p{font-size:15.5px; color:var(--ink-soft)}
 
+  /* ---------- watch ---------- */
+  .watch-player{max-width:640px; margin:0 auto; border:2.5px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#000; box-shadow:var(--shadow-sm)}
+  .watch-player #rumble_v7jghwq{width:100%; aspect-ratio:16/9; display:block}
+  .watch-player #rumble_v7jghwq iframe{width:100%; height:100%; display:block; border:0}
+  .watch-link{margin-top:16px; text-align:center; font-size:14.5px; color:var(--muted)}
+  .watch-link a{font-weight:700}
+
   /* ---------- final cta / footer ---------- */
   .final{background:var(--coral); border-top:2.5px solid var(--line); color:#fff; padding:64px 0}
   .final h2{font-size:clamp(34px,5vw,56px); font-weight:800; max-width:16em}
@@ -1209,6 +1216,23 @@
           <p class="a">The fastest way to reach ClipForge is the project brief above — build your brief, then send it with your video link through the channel where you found us. Questions about ads or privacy on this page can be raised the same way.</p>
         </details>
       </div>
+    </div>
+  </section>
+
+  <!-- WATCH -->
+  <section id="watch">
+    <div class="wrap">
+      <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
+        <span class="sec-tag" style="justify-content:center">Watch</span>
+        <h2>Watch: Planets Song with Rato</h2>
+        <p>An original kids sing-along song from our Rato Kids Learning channel — Mercury, Venus, Earth and Mars, in English with Nepali words. Sing along with Rato the Red Panda.</p>
+      </div>
+      <div class="watch-player">
+        <script>!function(r,u,m,b,l,e){r._Rumble=b,r[b]||(r[b]=function(){(r[b]._=r[b]._||[]).push(arguments);if(r[b]._.length==1){l=u.createElement(m),e=u.getElementsByTagName(m)[0],l.async=1,l.src="https://rumble.com/embedJS/u4r5ohc"+(arguments[1].video?'.'+arguments[1].video:'')+"/?url="+encodeURIComponent(location.href)+"&args="+encodeURIComponent(JSON.stringify([].slice.apply(arguments))),e.parentNode.insertBefore(l,e)}})}(window, document, "script", "Rumble");</script>
+        <div id="rumble_v7jghwq"></div>
+        <script>Rumble("play", {"video":"v7jghwq","div":"rumble_v7jghwq"});</script>
+      </div>
+      <p class="watch-link">Also on Rumble: <a href="https://rumble.com/v7jghwq-planets-song-with-rato-mercury-venus-earth-mars.html" target="_blank" rel="noopener">Planets Song with Rato! Mercury, Venus, Earth, Mars</a></p>
     </div>
   </section>
 
