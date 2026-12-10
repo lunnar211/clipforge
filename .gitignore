@@ -1,0 +1,7 @@
+# secrets / env (never commit)
+.env*
+*.pem
+*.key
+*.jks
+*.keystore
+google-services.json
