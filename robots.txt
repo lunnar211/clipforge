@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lunnar211.github.io/clipforge/sitemap.xml
