@@ -415,8 +415,7 @@
 
   /* ---------- watch ---------- */
   .watch-player{max-width:640px; margin:0 auto; border:2.5px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#000; box-shadow:var(--shadow-sm)}
-  .watch-player #rumble_v7jghwq{width:100%; aspect-ratio:16/9; display:block}
-  .watch-player #rumble_v7jghwq iframe{width:100%; height:100%; display:block; border:0}
+  .watch-player iframe{width:100%; aspect-ratio:16/9; display:block; border:0}
   .watch-link{margin-top:16px; text-align:center; font-size:14.5px; color:var(--muted)}
   .watch-link a{font-weight:700}
 
@@ -1244,9 +1243,8 @@
         <p>An original kids sing-along song from our Rato Kids Learning channel — Mercury, Venus, Earth and Mars, in English with Nepali words. Sing along with Rato the Red Panda.</p>
       </div>
       <div class="watch-player">
-        <script>!function(r,u,m,b,l,e){r._Rumble=b,r[b]||(r[b]=function(){(r[b]._=r[b]._||[]).push(arguments);if(r[b]._.length==1){l=u.createElement(m),e=u.getElementsByTagName(m)[0],l.async=1,l.src="https://rumble.com/embedJS/u4r5ohc"+(arguments[1].video?'.'+arguments[1].video:'')+"/?url="+encodeURIComponent(location.href)+"&args="+encodeURIComponent(JSON.stringify([].slice.apply(arguments))),e.parentNode.insertBefore(l,e)}})}(window, document, "script", "Rumble");</script>
-        <div id="rumble_v7jghwq"></div>
-        <script>Rumble("play", {"video":"v7jghwq","div":"rumble_v7jghwq"});</script>
+        <!-- Official Rumble embed (oEmbed): embed id v7ha4z8 differs from page id v7jghwq; using the page id gave "Unable to play media" / 410 Video not found. -->
+        <iframe src="https://rumble.com/embed/v7ha4z8/" title="Planets Song with Rato! Mercury, Venus, Earth, Mars" loading="lazy" allowfullscreen></iframe>
       </div>
       <p class="watch-link">Also on Rumble: <a href="https://rumble.com/v7jghwq-planets-song-with-rato-mercury-venus-earth-mars.html" target="_blank" rel="noopener">Planets Song with Rato! Mercury, Venus, Earth, Mars</a></p>
     </div>
