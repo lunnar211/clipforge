@@ -19,3 +19,16 @@ Update 2026-12-14: images moved out of the HTML into compressed, cacheable
 refresh, with a Clear button; canonical/Open Graph/Twitter/JSON-LD tags and
 `robots.txt` added; downloaded plans now include on-screen-text and caption
 starter lines.
+
+## Security headers on GitHub Pages (honest limit)
+
+Live: https://lunnar211.github.io/clipforge/
+
+GitHub Pages does not let a repo set HTTP response headers, so
+`X-Frame-Options` / `frame-ancestors`, `X-Content-Type-Options`, HSTS
+and similar headers cannot be added there. What the page does carry is
+a `<meta http-equiv="Content-Security-Policy">` (inline script/style
+allowed because this is a single-file site; HTTPS allowed for Google
+Fonts, AdSense and embeds; `object-src 'none'`) and
+`<meta name="referrer" content="strict-origin-when-cross-origin">`.
+Full response headers need a host that supports them.
