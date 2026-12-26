@@ -574,6 +574,16 @@
             </div>
           </div>
 
+          <div class="field">
+            <label>Clip shape</label>
+            <div class="seg" id="aspectSeg" role="group" aria-label="Clip shape" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" data-aspect="9:16" aria-pressed="true">9:16 Shorts</button>
+              <button type="button" data-aspect="1:1" aria-pressed="false">1:1 Square</button>
+              <button type="button" data-aspect="16:9" aria-pressed="false">16:9 Wide</button>
+            </div>
+            <p class="hint" style="margin-top:8px">No watermark, ever — ClipForge makes the plan, you render in your own editor, so nothing is stamped on your video.</p>
+          </div>
+
           <button class="btn primary" id="analyzeBtn" type="button" style="width:100%">
             Build my clip plan
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -604,6 +614,8 @@
           <ol class="clip-list" id="clipList"></ol>
           <div class="plan-actions" id="planActions">
             <button class="btn lime small" id="downloadPlanBtn" type="button">Download plan (.txt)</button>
+            <button class="btn small" id="downloadSrtBtn" type="button">Download caption starters (.srt)</button>
+            <button class="btn small" id="sortPlanBtn" type="button" aria-pressed="false">Sort: strongest first</button>
             <button class="btn small" id="clearPlanBtn" type="button">Clear saved plan</button>
             <a class="btn small" href="#brief">Turn this into a project →</a>
           </div>
@@ -1378,6 +1390,8 @@
     duration: 0,          // seconds; 0 = unknown
     durationAssumed: false, // true when the 48-min link fallback is in use
     sourceLabel: "",
+    aspect: "9:16",
+    sortByTime: false,
     objectUrl: null,
     lastPlan: []
   };
@@ -1401,6 +1415,17 @@
       segBtns.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
       btn.setAttribute("aria-pressed","true");
       state.niche = btn.getAttribute("data-niche");
+    });
+  });
+
+  var aspectBtns = document.querySelectorAll("#aspectSeg button");
+  var ASPECT_SIZE = {"9:16":"1080×1920","1:1":"1080×1080","16:9":"1920×1080"};
+  aspectBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      aspectBtns.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      state.aspect = btn.getAttribute("data-aspect");
+      if(state.lastPlan.length) renderPlan(state.lastPlan, true);
     });
   });
 
@@ -1499,7 +1524,7 @@
         hook: hook,
         start: start,
         end: Math.min(start+len, dur),
-        len: len,
+        len: Math.max(1, Math.round(Math.min(start+len, dur) - start)),
         score: 0,
         why: whys[Math.floor(rnd()*whys.length)]
       };
@@ -1516,6 +1541,7 @@
       localStorage.setItem(PLAN_KEY, JSON.stringify({
         plan: plan, niche: state.niche, sourceLabel: state.sourceLabel,
         durationAssumed: !!state.durationAssumed,
+        aspect: state.aspect, sortByTime: !!state.sortByTime,
         clipCount: clipCount.value, savedAt: new Date().toISOString()
       }));
     }catch(e){ /* storage full or blocked: the plan still works this visit */ }
@@ -1523,9 +1549,14 @@
   function renderPlan(plan, restored){
     state.lastPlan = plan;
     if(!restored) savePlan(plan);
+    var view = plan.slice();
+    if(state.sortByTime) view.sort(function(a,b){ return a.start - b.start; });
+    else view.sort(function(a,b){ return b.score - a.score; });
+    var sortBtn = $("sortPlanBtn");
+    if(sortBtn){ sortBtn.textContent = state.sortByTime ? "Sort: video order" : "Sort: strongest first"; sortBtn.setAttribute("aria-pressed", state.sortByTime ? "true" : "false"); }
     emptyPlan.style.display = "none";
     clipList.innerHTML = "";
-    plan.forEach(function(c, i){
+    view.forEach(function(c, i){
       var li = document.createElement("li");
       li.className = "clip-item";
       var row1 = document.createElement("div"); row1.className = "row1";
@@ -1550,7 +1581,7 @@
     planHead.classList.add("show");
     var src = state.sourceLabel ? state.sourceLabel : "your video";
     if(src.length > 42) src = src.slice(0,42) + "…";
-    planMeta.textContent = plan.length + " clips · from " + src;
+    planMeta.textContent = plan.length + " clips · " + state.aspect + " (" + (ASPECT_SIZE[state.aspect]||"") + ") · from " + src;
     planActions.classList.add("show");
     planStatus.textContent = restored
       ? "Restored your saved plan from this device. Build a new one any time, or clear it below."
@@ -1620,6 +1651,7 @@
     lines.push("CLIPFORGE — CLIP PLAN");
     lines.push("Source: " + (state.sourceLabel || "your video"));
     lines.push("Style: " + state.niche);
+    lines.push("Clip shape: " + state.aspect + " (" + (ASPECT_SIZE[state.aspect]||"") + ") — no watermark; you render in your own editor.");
     if(state.durationAssumed) lines.push("Note: timestamps assume a 48-minute video — the pasted link's real length is unknown; check them against your video.");
     lines.push("");
     state.lastPlan.forEach(function(c, i){
@@ -1639,6 +1671,32 @@
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   });
 
+  function srtTime(sec){
+    sec = Math.max(0, sec);
+    var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s2 = Math.floor(sec%60);
+    function p(n){ return (n<10?"0":"")+n; }
+    return p(h)+":"+p(m)+":"+p(s2)+",000";
+  }
+  $("downloadSrtBtn").addEventListener("click", function(){
+    if(!state.lastPlan.length) return;
+    var ordered = state.lastPlan.slice().sort(function(a,b){ return a.start - b.start; });
+    var blocks = ordered.map(function(c, i){
+      return (i+1) + "\n" + srtTime(c.start) + " --> " + srtTime(Math.min(c.start+3, c.end)) + "\n" + c.hook + "\n";
+    });
+    var blob = new Blob([blocks.join("\n")], {type:"text/plain"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "clipforge-caption-starters.srt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    planStatus.textContent = "Caption starters downloaded (.srt) — import them into your editor at the clip timestamps, then replace each hook line with the real spoken words.";
+    planStatus.className = "status ok";
+  });
+  $("sortPlanBtn").addEventListener("click", function(){
+    state.sortByTime = !state.sortByTime;
+    if(state.lastPlan.length){ renderPlan(state.lastPlan, true); savePlan(state.lastPlan); }
+  });
+
   /* restore the last plan saved on this device (plan only, never the video) */
   (function restorePlan(){
     var saved = null;
@@ -1653,6 +1711,11 @@
       segBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-niche")===saved.niche ? "true":"false"); });
     }
     if(saved.clipCount){ clipCount.value = saved.clipCount; clipCountOut.textContent = clipCount.value + " clips"; }
+    if(ASPECT_SIZE[saved.aspect]){
+      state.aspect = saved.aspect;
+      aspectBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-aspect")===saved.aspect ? "true":"false"); });
+    }
+    state.sortByTime = !!saved.sortByTime;
     state.sourceLabel = typeof saved.sourceLabel === "string" ? saved.sourceLabel : "";
     state.durationAssumed = !!saved.durationAssumed;
     renderPlan(saved.plan, true);
